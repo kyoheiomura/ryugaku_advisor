@@ -1,0 +1,74 @@
+{
+  "fujii": {
+    "width": 1604,
+    "height": 744,
+    "split": [
+      52.0,
+      25.5
+    ]
+  },
+  "hayashi": {
+    "width": 1551,
+    "height": 713,
+    "split": [
+      48.0,
+      24.0
+    ]
+  },
+  "kimura": {
+    "width": 1648,
+    "height": 752,
+    "split": [
+      53.5,
+      23.5
+    ]
+  },
+  "morita": {
+    "width": 1604,
+    "height": 726,
+    "split": [
+      54.5,
+      25.0
+    ]
+  },
+  "nishimura": {
+    "width": 1570,
+    "height": 682,
+    "split": [
+      52.0,
+      24.0
+    ]
+  },
+  "okada": {
+    "width": 1629,
+    "height": 744,
+    "split": [
+      52.5,
+      25.5
+    ]
+  },
+  "top-v1": {
+    "width": 1605,
+    "height": 722,
+    "split": [
+      51.5,
+      28.0
+    ]
+  },
+  "search": {
+    "width": 1601,
+    "height": 790,
+    "split": [
+      48.0,
+      25.0
+    ]
+  },
+  "top": {
+    "width": 1624,
+    "height": 709,
+    "split": [
+      47.5,
+      23.0
+    ]
+  }
+}
