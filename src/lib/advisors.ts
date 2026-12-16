@@ -76,8 +76,12 @@ export type Advisor = {
   image: string;
   imagePosition?: string;
   heroImage: string;
-  /** 写真が本人ではないときの説明（alt） */
+  /** image（本人の写真）の説明 */
   imageAlt: string;
+  /** heroImage の説明 */
+  heroAlt: string;
+  /** 02 の横に置く写真（なければ共通の写真） */
+  passionPhoto?: { src: string; alt: string };
   cardCatch: string[];
   /** カードに添える一言の説明 */
   cardNote: string;
@@ -139,11 +143,13 @@ export const advisors: Advisor[] = [
     region: "東京都",
     destinations: "タイ・プーケットほか",
     consult: "電話・オンライン・LINE",
-    // 本人の写真が届くまでは、人物の写っていないプーケットのムエタイジムの写真（画像生成）を使う
-    image: "/images/portrait-ishida.webp",
-    imagePosition: "70% center",
-    heroImage: "/images/hero-ishida.webp",
-    imageAlt: "タイ・プーケットの屋外ムエタイジム",
+    // 写真はご本人から提供（design/photos-original/ishida-*.png）
+    image: "/images/ishida-cert.webp",
+    imagePosition: "center 25%",
+    imageAlt: "認定証を手にする石田さん",
+    heroImage: "/images/ishida-gym.webp",
+    heroAlt: "タイのムエタイジムで、トレーナーたちと並ぶ石田さん",
+    passionPhoto: { src: "/images/ishida-fair.webp", alt: "海外の語学学校の担当者と石田さん（中央）" },
     cardCatch: ["海外への一歩を、", "「ただいま」まで。"],
     cardNote: "ムエタイ留学から語学留学・ワーホリまで。現地での暮らしから帰国まで寄り添います。",
     heroCatch: ["海外への一歩を、", "「ただいま」まで支えたい。"],

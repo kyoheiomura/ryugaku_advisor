@@ -150,7 +150,7 @@ export default function Home() {
                 >
                   <Photo
                     src={p.heroImage}
-                    alt={p.imageAlt}
+                    alt={p.heroAlt}
                     className="aspect-[16/10] sm:aspect-auto sm:min-h-[300px]"
                     imgClassName="transition-transform duration-700 group-hover:scale-105"
                     sizes="(min-width: 1024px) 35vw, 100vw"

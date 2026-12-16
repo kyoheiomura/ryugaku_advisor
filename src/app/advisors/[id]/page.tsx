@@ -175,7 +175,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
         <section className="relative h-[440px] overflow-hidden bg-gradient-to-r from-[#3a8ae4] via-[#4f9cec] to-[#6aaef0] text-white lg:h-[clamp(450px,34vw,580px)]">
           <Photo
             src={p.heroImage}
-            alt={p.imageAlt}
+            alt={p.heroAlt}
             // PC では写真を切り詰めず、右側に全体を見せて左端を空の色へなじませる
             className="hero-zoom !absolute inset-0 lg:left-auto lg:aspect-[16/9] fade-left-lg"
             imgClassName="object-[82%_center] lg:object-center"
@@ -301,8 +301,8 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
             <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,36fr)_minmax(0,32fr)_minmax(0,30fr)] lg:gap-8">
               <Photo
                 reveal="wipe"
-                src="/images/counseling.webp"
-                alt=""
+                src={p.passionPhoto?.src ?? "/images/counseling.webp"}
+                alt={p.passionPhoto?.alt ?? ""}
                 className="aspect-[16/9] lg:aspect-[2/1]"
                 position="center 35%"
               />
