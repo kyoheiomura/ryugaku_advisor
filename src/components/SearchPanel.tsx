@@ -91,7 +91,8 @@ export default function SearchPanel() {
   const results = useMemo(() => {
     const list = advisors.filter(
       (p) =>
-        (applied.categories.length === 0 || applied.categories.includes(p.category)) &&
+        (applied.categories.length === 0 ||
+          [p.category, ...(p.subCategories ?? [])].some((c) => applied.categories.includes(c))) &&
         (applied.countries.length === 0 || applied.countries.some((c) => p.countries.includes(c))) &&
         p.years >= applied.years &&
         (applied.region === "" || p.region === applied.region),

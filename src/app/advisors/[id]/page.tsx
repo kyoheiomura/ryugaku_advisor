@@ -60,11 +60,16 @@ function Title({ lines, large = false }: { lines: string[]; large?: boolean }) {
   );
 }
 
-function Body({ lines }: { lines: string[] }) {
+/** 本文（1要素＝1段落） */
+function Body({ paras }: { paras: string[] }) {
   return (
-    <p className="mt-3 text-sm leading-[1.9] text-ink/85 lg:text-[13px]">
-      <Lines lines={lines} flow />
-    </p>
+    <>
+      {paras.map((t) => (
+        <p key={t} className="mt-3 text-sm leading-[1.95] text-ink/85 lg:text-[13.5px]">
+          {t}
+        </p>
+      ))}
+    </>
   );
 }
 
@@ -149,7 +154,7 @@ function Item({ label, title, children }: { label?: string; title: string; child
       )}
       <div className={label ? "" : "sm:col-span-2"}>
         <p className="font-serif text-[15px] font-bold leading-[1.7] tracking-[0.06em] text-ocean">{title}</p>
-        <p className="mt-1 text-[13px] leading-[1.9] text-ink/85">{children}</p>
+        <p className="mt-1 text-[13.5px] leading-[1.95] text-ink/85">{children}</p>
       </div>
     </li>
   );
@@ -170,7 +175,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
         <section className="relative h-[440px] overflow-hidden bg-gradient-to-r from-[#3a8ae4] via-[#4f9cec] to-[#6aaef0] text-white lg:h-[clamp(450px,34vw,580px)]">
           <Photo
             src={p.heroImage}
-            alt={p.name}
+            alt={p.imageAlt}
             // PC では写真を切り詰めず、右側に全体を見せて左端を空の色へなじませる
             className="hero-zoom !absolute inset-0 lg:left-auto lg:aspect-[16/9] fade-left-lg"
             imgClassName="object-[82%_center] lg:object-center"
@@ -181,12 +186,23 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
           {/* 名前のまわりだけ、左下を白くかすませる */}
           <div className="absolute inset-y-0 left-0 hidden w-[62%] bg-[linear-gradient(to_top,rgba(255,255,255,0.94),rgba(255,255,255,0.6)_30%,transparent_58%)] [mask-image:linear-gradient(to_right,#000_52%,transparent)] lg:block" />
           <div className="relative mx-auto flex h-full max-w-[1360px] flex-col justify-end px-6 pb-12 lg:justify-center lg:px-[clamp(40px,6vw,96px)] lg:pb-0">
-            <Lettering
-              lt={p.lettering}
-              text={p.heroCatch.join("")}
-              sizes="(min-width: 1024px) 40vw, 86vw"
-              className="w-[min(84vw,calc(var(--ar)*170px))] lg:w-[min(40vw,calc(var(--ar)*clamp(120px,10.5vw,170px)))]"
-            />
+            {p.lettering ? (
+              <Lettering
+                lt={p.lettering}
+                text={p.heroCatch.join("")}
+                sizes="(min-width: 1024px) 40vw, 86vw"
+                className="w-[min(84vw,calc(var(--ar)*170px))] lg:w-[min(40vw,calc(var(--ar)*clamp(120px,10.5vw,170px)))]"
+              />
+            ) : (
+              // 筆文字の画像がまだない人は、明朝体の文字で出す
+              <h1 className="font-serif text-[clamp(1.3rem,5.6vw,2.2rem)] font-bold leading-[1.5] tracking-[0.08em] drop-shadow-[0_2px_12px_rgba(12,52,120,0.45)] lg:text-[clamp(1.8rem,2.9vw,2.8rem)]">
+                {p.heroCatch.map((l, i) => (
+                  <span key={l} className="rise block" style={{ "--wd": `${0.3 + i * 0.5}s` } as React.CSSProperties}>
+                    {l}
+                  </span>
+                ))}
+              </h1>
+            )}
             <p
               style={{ "--wd": "2.3s" } as React.CSSProperties}
               className="rise mt-4 font-serif text-[clamp(0.95rem,1.55vw,1.3rem)] tracking-[0.12em] drop-shadow-[0_1px_6px_rgba(12,52,120,0.5)] lg:mt-[clamp(10px,1.2vw,18px)]"
@@ -261,7 +277,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 <Title lines={p.aboutTitle} large />
                 {p.about.map((para) => (
                   <p key={para} className="mt-3 text-[15px] leading-[1.9] text-ink/85 first-of-type:mt-4 lg:text-[13.5px]">
-                    <Lines lines={para.split("\n")} flow />
+                    {para}
                   </p>
                 ))}
                 <div data-reveal="stagger" className="mt-5 flex flex-wrap gap-2">
@@ -271,7 +287,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 </div>
               </div>
               <div className="grid aspect-[19/10] grid-cols-[minmax(0,68fr)_minmax(0,31fr)] gap-1.5 lg:aspect-auto lg:min-h-[260px]">
-                <Photo src={p.image} alt={p.name} position="60% 20%" reveal="wipe" />
+                <Photo src={p.image} alt={p.imageAlt} position={p.imagePosition ?? "60% 20%"} reveal="wipe" />
                 <div className="grid grid-rows-[55fr_43fr] gap-1.5">
                   <Photo src="/images/campus-walk.webp" sizes="20vw" reveal="wipe" />
                   <Photo src="/images/globe-desk.webp" sizes="20vw" reveal="wipe" />
@@ -293,7 +309,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
               <div data-reveal="stagger">
                 <Heading no="02">仕事に懸ける想い</Heading>
                 <Title lines={p.quote} />
-                <Body lines={p.quoteNote} />
+                <Body paras={p.quoteNote} />
                 <DisclosureButton className="mt-4 w-full rounded-sm sm:w-auto">インタビューを読む</DisclosureButton>
               </div>
               {/* 手書きのひとことを添えた写真カード */}
@@ -309,20 +325,20 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
               </figure>
             </div>
             <DisclosurePanel>
-              <dl className="space-y-5">
-                {d.interview.map((qa) => (
-                  <div key={qa.q}>
-                    <dt className="flex gap-3 font-serif text-[15px] font-bold leading-[1.7] tracking-[0.06em] text-ocean">
-                      <span className="text-accent">Q.</span>
-                      {qa.q}
-                    </dt>
-                    <dd className="mt-1.5 flex gap-3 text-[13px] leading-[1.9] text-ink/85">
-                      <span className="font-serif text-[15px] font-bold leading-[1.6] text-sub">A.</span>
-                      {qa.a}
-                    </dd>
+              <div className="space-y-8">
+                {d.interview.map((sec) => (
+                  <div key={sec.heading}>
+                    <h3 className="border-l-[3px] border-accent pl-3 font-serif text-[16px] font-bold leading-[1.6] tracking-[0.06em] text-ocean">
+                      {sec.heading}
+                    </h3>
+                    <div className="mt-3 space-y-3 text-[13.5px] leading-[1.95] text-ink/85">
+                      {sec.body.map((t) => (
+                        <p key={t}>{t}</p>
+                      ))}
+                    </div>
                   </div>
                 ))}
-              </dl>
+              </div>
             </DisclosurePanel>
           </Disclosure>
 
@@ -333,7 +349,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 <div data-reveal="stagger">
                   <Heading no="03">これまでの歩み</Heading>
                   <Title lines={p.story.title} />
-                  <Body lines={p.story.body} />
+                  <Body paras={p.story.body} />
                   <DisclosureButton className="mt-4 w-full rounded-sm sm:w-auto">詳しく見る</DisclosureButton>
                 </div>
                 <Photo
@@ -359,7 +375,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 <div data-reveal="stagger">
                   <Heading no="04">得意なこと・こだわり</Heading>
                   <Title lines={p.strength.title} />
-                  <Body lines={p.strength.body} />
+                  <Body paras={p.strength.body} />
                   <DisclosureButton className="mt-4 w-full rounded-sm sm:w-auto">得意な相談を見る</DisclosureButton>
                 </div>
                 <Photo
@@ -376,7 +392,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                     <li key={pj.name}>
                       <p className="font-serif text-[15px] font-bold leading-[1.7] tracking-[0.06em] text-ocean">{pj.name}</p>
                       <p className="mt-0.5 text-[11px] font-bold tracking-wider text-accent">{pj.meta}</p>
-                      <p className="mt-1 text-[13px] leading-[1.9] text-ink/85">{pj.text}</p>
+                      <p className="mt-1 text-[13.5px] leading-[1.95] text-ink/85">{pj.text}</p>
                     </li>
                   ))}
                 </ul>
@@ -391,7 +407,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 <div data-reveal="stagger">
                   <Heading no="05">サポートへの想い</Heading>
                   <Title lines={p.support.title} />
-                  <Body lines={p.support.body} />
+                  <Body paras={p.support.body} />
                   <DisclosureButton className="mt-4 w-full rounded-sm sm:w-auto">詳しく見る</DisclosureButton>
                 </div>
                 <Photo
@@ -405,7 +421,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
               <DisclosurePanel>
                 <ol className="space-y-5">
                   {d.promises.map((pr, i) => (
-                    <Item key={pr.title} label={`約束 ${i + 1}`} title={pr.title}>
+                    <Item key={pr.title} label={`想い ${i + 1}`} title={pr.title}>
                       {pr.text}
                     </Item>
                   ))}
@@ -434,6 +450,28 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                   <Pill key={f}>{f}</Pill>
                 ))}
               </div>
+              {p.links.length > 0 && (
+                <div className="mt-6 border-t border-line pt-4">
+                  <p className="font-serif text-[13px] font-bold tracking-wider">{san}の活動について</p>
+                  <ul className="mt-2 space-y-1.5">
+                    {p.links.map((l) => (
+                      <li key={l.href}>
+                        <a
+                          href={l.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 text-[13.5px] text-accent underline-offset-4 hover:underline"
+                        >
+                          {l.label}
+                          <svg viewBox="0 0 12 12" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
+                            <path d="M5 2H2v8h8V7M7 2h3v3M10 2 5.5 6.5" />
+                          </svg>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </section>
           </div>
 
@@ -450,7 +488,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
               <div data-reveal="stagger">
                 <Heading no="07">これから目指すもの</Heading>
                 <Title lines={p.future.title} />
-                <Body lines={p.future.body} />
+                <Body paras={p.future.body} />
                 <DisclosureButton className="mt-4 w-full rounded-sm sm:w-auto">詳しく見る</DisclosureButton>
               </div>
             </div>

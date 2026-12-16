@@ -4,15 +4,9 @@ import ContactBanner from "@/components/ContactBanner";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import HorizonArt from "@/components/HorizonArt";
-import { Button, Photo } from "@/components/ui";
+import { Arrow, Button, Photo } from "@/components/ui";
 import Lettering from "@/components/Lettering";
-import { topLettering } from "@/lib/advisors";
-
-const FEATURES = [
-  { href: "/advisors/kimura", image: "/images/portrait-kimura.webp", copy: ["迷った分だけ、", "道は拓ける。"] },
-  { href: "/advisors/hayashi", image: "/images/portrait-hayashi.webp", copy: ["世界は、", "思ったより近い。"] },
-  { href: "/advisors/morita", image: "/images/portrait-morita.webp", copy: ["帰ってきた顔が、", "いちばんの報酬。"] },
-];
+import { advisors, topLettering } from "@/lib/advisors";
 
 export default function Home() {
   return (
@@ -84,7 +78,7 @@ export default function Home() {
                 人生をかける。
               </h2>
               <p data-reveal="" className="mt-7 font-serif text-[15px] leading-[2] tracking-[0.1em] text-white/90">
-                高校留学を支える人も、大学進学に伴走する人も。
+                語学留学を支える人も、スポーツ留学に伴走する人も。
                 <br />
                 それぞれの場所で、挑戦を後押しする
                 <br />
@@ -96,7 +90,7 @@ export default function Home() {
             </div>
             <div className="relative flex h-[280px] pb-5 sm:h-[360px] lg:h-auto lg:min-h-[430px] lg:py-6">
               <Photo
-                src="/images/portrait-nishimura.webp"
+                src="/images/counseling.webp"
                 alt=""
                 className="slant -mr-[7.4%] h-full flex-1"
                 reveal="up"
@@ -104,7 +98,7 @@ export default function Home() {
                 sizes="30vw"
               />
               <Photo
-                src="/images/portrait-okada.webp"
+                src="/images/sunrise-plane.webp"
                 alt=""
                 className="slant -mr-[7.4%] h-full flex-1"
                 reveal="up"
@@ -145,22 +139,40 @@ export default function Home() {
                 特集・インタビューをもっと見る
               </Button>
             </div>
-            <div className="no-scrollbar -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0">
-              {FEATURES.map((f) => (
-                <Link key={f.image} href={f.href} data-slide="" className="group relative block aspect-[9/14] w-[64%] shrink-0 snap-center overflow-hidden sm:w-auto">
+            {/* 取材した人のインタビュー（1人目） */}
+            <div className="grid gap-5">
+              {advisors.map((p) => (
+                <Link
+                  key={p.id}
+                  href={`/advisors/${p.id}`}
+                  data-slide=""
+                  className="group relative grid overflow-hidden bg-ocean-deep text-white sm:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]"
+                >
                   <Photo
-                    src={f.image}
-                    className="!absolute inset-0"
+                    src={p.heroImage}
+                    alt={p.imageAlt}
+                    className="aspect-[16/10] sm:aspect-auto sm:min-h-[300px]"
                     imgClassName="transition-transform duration-700 group-hover:scale-105"
-                    position="56% 20%"
-                    sizes="(min-width: 640px) 25vw, 72vw"
+                    sizes="(min-width: 1024px) 35vw, 100vw"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#061e38]/85 via-transparent to-transparent" />
-                  <p className="absolute inset-x-5 bottom-4 font-serif text-[18px] leading-[1.65] sm:max-lg:inset-x-3 sm:max-lg:text-[14px] xl:text-[21px] tracking-[0.08em] text-white">
-                    {f.copy[0]}
-                    <br />
-                    {f.copy[1]}
-                  </p>
+                  <div className="flex flex-col justify-center px-6 py-7 sm:px-8">
+                    <p className="font-serif text-[11px] tracking-[0.3em] text-white/70">INTERVIEW 01</p>
+                    <p className="mt-3 font-serif text-[clamp(1.2rem,1.9vw,1.6rem)] font-bold leading-[1.6] tracking-[0.06em]">
+                      {p.cardCatch.map((l) => (
+                        <span key={l} className="block">
+                          {l}
+                        </span>
+                      ))}
+                    </p>
+                    <p className="mt-3 text-[13px] leading-[1.85] text-white/85">{p.heroSub}</p>
+                    <p className="mt-5 flex items-center justify-between gap-3 border-t border-white/25 pt-4 text-[12px] tracking-wider">
+                      <span>
+                        <span className="font-serif text-[16px] font-bold tracking-[0.08em]">{p.name}</span>
+                        <span className="ml-2 text-white/75">{p.badge}</span>
+                      </span>
+                      <Arrow className="transition-transform duration-300 group-hover:translate-x-1" />
+                    </p>
+                  </div>
                 </Link>
               ))}
             </div>

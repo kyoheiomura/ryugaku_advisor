@@ -12,7 +12,7 @@ export default function AdvisorCard({ p }: { p: Advisor }) {
       <div className="relative">
         <Photo
           src={p.image}
-          alt={p.name}
+          alt={p.imageAlt}
           className="aspect-[7/5] w-full bg-gradient-to-br from-[#e3f0fb] to-[#a9cdf0]"
           imgClassName="transition-transform duration-700 group-hover:scale-105"
           position={p.imagePosition ?? "center 15%"}
