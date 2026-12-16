@@ -96,10 +96,29 @@ export function Button({
   className?: string;
   reveal?: boolean;
 }) {
-  return (
-    <Link href={href} data-reveal={reveal ? "" : undefined} className={buttonClass({ variant, size, className })}>
+  const inner = (
+    <>
       <span>{children}</span>
       <Arrow className="transition-transform duration-300 group-hover:translate-x-1" />
+    </>
+  );
+  // 外部サイト（各アドバイザーの相談フォームなど）は新しいタブで開く
+  if (/^https?:\/\//.test(href)) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-reveal={reveal ? "" : undefined}
+        className={buttonClass({ variant, size, className })}
+      >
+        {inner}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} data-reveal={reveal ? "" : undefined} className={buttonClass({ variant, size, className })}>
+      {inner}
     </Link>
   );
 }

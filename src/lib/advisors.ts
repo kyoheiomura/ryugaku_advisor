@@ -50,7 +50,8 @@ export type Lettering = {
 export type Detail = {
   /** 02 を開いたときの本文。見出しごとに段落を並べる（質問形式にはしない） */
   interview: { heading: string; body: string[] }[];
-  timeline: { year: string; title: string; text: string }[];
+  /** link があれば本文の後ろにテキストリンクで添える */
+  timeline: { year: string; title: string; text: string; link?: { label: string; href: string } }[];
   strengths: { name: string; meta: string; text: string }[];
   promises: { title: string; text: string }[];
   vision: { title: string; text: string }[];
@@ -103,10 +104,14 @@ export type Advisor = {
   strength: Block;
   support: Block;
   future: Block;
+  /** 国家資格・検定などの資格。ないときは空にすると、06 が「得意な相談」の章になる */
   licenses: string[];
   fields: string[];
-  /** 06 の下に並べる、本人の活動のリンク */
-  links: { label: string; href: string }[];
+  /** ページ下部・スマホ追従ボタンの問い合わせ先（その人の相談フォーム） */
+  contact: { href: string; label: string; note: string };
+  /** ページ下部の帯に、相談フォームと並べる本人の活動のリンク */
+  /** brand: "instagram" のボタンは Instagram の色にする */
+  links: { label: string; href: string; brand?: "instagram" }[];
   detail: Detail;
 };
 
@@ -144,11 +149,11 @@ export const advisors: Advisor[] = [
     destinations: "タイ・プーケットほか",
     consult: "電話・オンライン・LINE",
     // 写真はご本人から提供（design/photos-original/ishida-*.png）
-    image: "/images/ishida-cert.webp",
-    imagePosition: "center 25%",
-    imageAlt: "認定証を手にする石田さん",
-    heroImage: "/images/ishida-gym.webp",
-    heroAlt: "タイのムエタイジムで、トレーナーたちと並ぶ石田さん",
+    image: "/images/ishida-gym.webp",
+    imagePosition: "center 80%",
+    imageAlt: "タイのムエタイジムで、トレーナーたちと並ぶ石田さん",
+    heroImage: "/images/ishida-hero.webp",
+    heroAlt: "認定証を手にする石田さん",
     passionPhoto: { src: "/images/ishida-fair.webp", alt: "海外の語学学校の担当者と石田さん（中央）" },
     cardCatch: ["海外への一歩を、", "「ただいま」まで。"],
     cardNote: "ムエタイ留学から語学留学・ワーホリまで。現地での暮らしから帰国まで寄り添います。",
@@ -190,17 +195,17 @@ export const advisors: Advisor[] = [
         "海外に行くことが、必ずしも海外で働き続けることにつながる必要はありません。海外で得た視点を持って日本で暮らしたり、仕事をしたりすることも一つの選択肢。一週間でも二週間でも、自分に合った一歩を見つけるところから、石田さんのサポートは始まっています。",
       ],
     },
-    licenses: [
-      "空手 指導員",
-      "キックボクシング（長年の競技経験）",
-      "タイ・プーケットでのムエタイ修行（約半年）",
-      "システムエンジニア・営業の実務経験",
-    ],
+    // 国家資格・検定などの資格はないので空（06 は「得意な相談」の章になる）
+    licenses: [],
     fields: ["ムエタイ留学", "スポーツ留学", "語学留学", "ワーキングホリデー", "社会人の短期留学"],
+    contact: {
+      href: "https://www.world-wlp.com/contact/",
+      label: "WLPの無料留学相談へ",
+      note: "石田さんへのご相談は、WLPの無料留学相談フォームから受け付けています。",
+    },
     links: [
       { label: "WLP 公式サイト", href: "https://www.world-wlp.com/" },
-      { label: "Instagram（@ryugaku_lounge）", href: "https://www.instagram.com/ryugaku_lounge/" },
-      { label: "八洲学園大学国際高等学校との提携について", href: "https://www.atpress.ne.jp/news/334108" },
+      { label: "Instagram（@ryugaku_lounge）", href: "https://www.instagram.com/ryugaku_lounge/", brand: "instagram" },
     ],
     detail: {
       interview: [
@@ -247,6 +252,7 @@ export const advisors: Advisor[] = [
           year: "2022年",
           title: "沖縄の通信制高校と教育提携",
           text: "八洲学園大学国際高等学校の格闘技部門と包括的な教育提携を結び、ムエタイ・スポーツ留学を開始。高校での学びと格闘技に打ち込むことの両立を後押ししています（2022年11月13日発表）。",
+          link: { label: "提携の詳細はこちら", href: "https://www.atpress.ne.jp/news/334108" },
         },
         {
           year: "現在",

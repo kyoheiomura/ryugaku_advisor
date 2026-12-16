@@ -81,15 +81,42 @@ function Pill({ children }: { children: React.ReactNode }) {
   );
 }
 
-const TOC = [
-  { no: "01", label: "この人について", href: "#about" },
-  { no: "02", label: "仕事に懸ける想い", href: "#passion" },
-  { no: "03", label: "これまでの歩み", href: "#story" },
-  { no: "04", label: "得意なこと・こだわり", href: "#strength" },
-  { no: "05", label: "サポートへの想い", href: "#support" },
-  { no: "06", label: "保有資格・スキル", href: "#skills" },
-  { no: "07", label: "これから目指すもの", href: "#future" },
-];
+/** 06 の見出し。資格（国家資格・検定など）がない人は「得意な相談」の章にする */
+function skillsLabel(p: Advisor) {
+  return p.licenses.length > 0 ? "保有資格・スキル" : "得意な相談";
+}
+
+function toc(p: Advisor) {
+  return [
+    { no: "01", label: "この人について", href: "#about" },
+    { no: "02", label: "仕事に懸ける想い", href: "#passion" },
+    { no: "03", label: "これまでの歩み", href: "#story" },
+    { no: "04", label: "得意なこと・こだわり", href: "#strength" },
+    { no: "05", label: "サポートへの想い", href: "#support" },
+    { no: "06", label: skillsLabel(p), href: "#skills" },
+    { no: "07", label: "これから目指すもの", href: "#future" },
+  ];
+}
+
+/** 06 のチェック付きの一覧 */
+function CheckList({ items }: { items: string[] }) {
+  return (
+    <ul data-reveal="stagger" className="mt-4 border border-line bg-white px-4">
+      {items.map((l) => (
+        <li
+          key={l}
+          className="flex items-center gap-4 border-b border-line py-2.5 font-serif text-[15px] tracking-[0.06em] last:border-0 lg:text-[14px]"
+        >
+          <svg viewBox="0 0 18 18" className="h-[17px] w-[17px] shrink-0" aria-hidden>
+            <rect width="18" height="18" rx="2" className="fill-ocean" />
+            <path d="M4.500 9.300l3 3 6-6.800" fill="none" stroke="#fff" strokeWidth="1.8" />
+          </svg>
+          {l}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** ヒーローに並べる基本情報（経験年数・拠点・得意な国） */
 function Facts({ p, className = "" }: { p: Advisor; className?: string }) {
@@ -172,7 +199,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
       <Header variant="solid" />
       <main className="bg-white">
         {/* ヒーロー */}
-        <section className="relative h-[440px] overflow-hidden bg-gradient-to-r from-[#3a8ae4] via-[#4f9cec] to-[#6aaef0] text-white lg:h-[clamp(450px,34vw,580px)]">
+        <section className="relative h-[440px] overflow-hidden bg-gradient-to-r from-[#3a8ae4] via-[#4f9cec] to-[#6aaef0] text-white lg:h-[clamp(500px,40vw,660px)]">
           <Photo
             src={p.heroImage}
             alt={p.heroAlt}
@@ -191,7 +218,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 lt={p.lettering}
                 text={p.heroCatch.join("")}
                 sizes="(min-width: 1024px) 40vw, 86vw"
-                className="w-[min(84vw,calc(var(--ar)*170px))] lg:w-[min(40vw,calc(var(--ar)*clamp(120px,10.5vw,170px)))]"
+                className="w-[min(86vw,calc(var(--ar)*180px))] lg:w-[min(42vw,calc(var(--ar)*clamp(160px,14vw,230px)))]"
               />
             ) : (
               // 筆文字の画像がまだない人は、明朝体の文字で出す
@@ -205,7 +232,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
             )}
             <p
               style={{ "--wd": "2.3s" } as React.CSSProperties}
-              className="rise mt-4 font-serif text-[clamp(0.95rem,1.55vw,1.3rem)] tracking-[0.12em] drop-shadow-[0_1px_6px_rgba(12,52,120,0.5)] lg:mt-[clamp(10px,1.2vw,18px)]"
+              className="rise mt-4 font-serif text-[clamp(1rem,1.7vw,1.45rem)] tracking-[0.12em] drop-shadow-[0_1px_6px_rgba(12,52,120,0.5)] lg:mt-[clamp(10px,1.2vw,18px)]"
             >
               {p.heroSub}
             </p>
@@ -246,7 +273,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
             >
               <p className="bg-ocean px-5 py-2 font-serif text-[18px] font-bold tracking-[0.2em] text-white">目次</p>
               <ol className="px-3 py-1">
-                {TOC.map((t) => (
+                {toc(p).map((t) => (
                   <li key={t.no} className="border-b border-line last:border-0">
                     <a
                       href={t.href}
@@ -365,6 +392,22 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                   {d.timeline.map((t) => (
                     <Item key={t.year} label={t.year} title={t.title}>
                       {t.text}
+                      {t.link && (
+                        <>
+                          {" "}
+                          <a
+                            href={t.link.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 whitespace-nowrap text-accent underline underline-offset-4 hover:opacity-70"
+                          >
+                            {t.link.label}
+                            <svg viewBox="0 0 12 12" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
+                              <path d="M5 2H2v8h8V7M7 2h3v3M10 2 5.5 6.5" />
+                            </svg>
+                          </a>
+                        </>
+                      )}
                     </Item>
                   ))}
                 </ol>
@@ -429,48 +472,19 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
               </DisclosurePanel>
             </Disclosure>
             <section id="skills" data-reveal="stagger" className="scroll-mt-6">
-              <Heading no="06">保有資格・スキル</Heading>
-              <ul data-reveal="stagger" className="mt-4 border border-line bg-white px-4">
-                {p.licenses.map((l) => (
-                  <li
-                    key={l}
-                    className="flex items-center gap-4 border-b border-line py-2.5 font-serif text-[15px] tracking-[0.06em] last:border-0 lg:text-[14px]"
-                  >
-                    <svg viewBox="0 0 18 18" className="h-[17px] w-[17px] shrink-0" aria-hidden>
-                      <rect width="18" height="18" rx="2" className="fill-ocean" />
-                      <path d="M4.500 9.300l3 3 6-6.800" fill="none" stroke="#fff" strokeWidth="1.8" />
-                    </svg>
-                    {l}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <p className="mr-2 font-serif text-[13px] font-bold tracking-wider">得意な相談</p>
-                {p.fields.map((f) => (
-                  <Pill key={f}>{f}</Pill>
-                ))}
-              </div>
-              {p.links.length > 0 && (
-                <div className="mt-6 border-t border-line pt-4">
-                  <p className="font-serif text-[13px] font-bold tracking-wider">{san}の活動について</p>
-                  <ul className="mt-2 space-y-1.5">
-                    {p.links.map((l) => (
-                      <li key={l.href}>
-                        <a
-                          href={l.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 text-[13.5px] text-accent underline-offset-4 hover:underline"
-                        >
-                          {l.label}
-                          <svg viewBox="0 0 12 12" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
-                            <path d="M5 2H2v8h8V7M7 2h3v3M10 2 5.5 6.5" />
-                          </svg>
-                        </a>
-                      </li>
+              <Heading no="06">{skillsLabel(p)}</Heading>
+              {p.licenses.length > 0 ? (
+                <>
+                  <CheckList items={p.licenses} />
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <p className="mr-2 font-serif text-[13px] font-bold tracking-wider">得意な相談</p>
+                    {p.fields.map((f) => (
+                      <Pill key={f}>{f}</Pill>
                     ))}
-                  </ul>
-                </div>
+                  </div>
+                </>
+              ) : (
+                <CheckList items={p.fields} />
               )}
             </section>
           </div>
@@ -502,19 +516,22 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
               </ul>
             </DisclosurePanel>
           </Disclosure>
+
         </div>
 
         <ContactBanner
           layout="split"
           tone="white"
-          note={`${san}の経験や想いに興味を持たれた方は、お気軽にお問い合わせください。`}
+          note={p.contact.note}
+          actionsTitle={`${san}の活動について`}
+          actions={[{ href: p.contact.href, label: p.contact.label }, ...p.links]}
         />
       </main>
       <Footer />
       {/* モバイル: 追従する問い合わせ導線 */}
       <div className="h-[76px] bg-ocean-deep lg:hidden" />
       <div className="rise fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(15,63,140,0.1)] backdrop-blur lg:hidden">
-        <Button href="mailto:contact@example.com" className="w-full rounded-sm">
+        <Button href={p.contact.href} className="w-full rounded-sm">
           {san}に相談する
         </Button>
       </div>

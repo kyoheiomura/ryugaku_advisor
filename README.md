@@ -30,11 +30,11 @@ npm run build            # 本番ビルド
 
 ## 人物データの追加・編集
 
-`src/lib/advisors.ts` の `advisors` 配列に追記する。`make()` が共通文面を補うので、
+`src/lib/advisors.ts` の `advisors` 配列に追記する。**新しい人のページを作るときは `docs/個人ページ作成指示書.md` の手順に沿って進める。**`make()` が共通文面を補うので、
 名前・留学の種類・得意な国・キャッチコピーなど最小限の項目だけで1ページできる。
 架空のモック人物（藤井・岡田・西村・林・森田・木村）は削除済み。いま載っているのは取材した人だけ。
 - 石田 二郎さん（株式会社WLP）: 原稿 `HORIZON_WLP_石田さんインタビュー記事_修正版.docx` と WLP 公式サイト・八洲学園のプレスリリースをもとに作成。
-  写真はご本人提供のもの（`design/photos-original/ishida-gym.png`＝ヒーロー、`ishida-cert.png`＝01とカード、`ishida-fair.png`＝02）。
+  写真はご本人提供のもの（`design/photos-original/ishida-hero.png`＝ヒーロー、`ishida-gym.png`＝01とカード、`ishida-fair.png`＝02）。
   個人ページの 02 の写真は `passionPhoto` で人ごとに差し替えられる（ないときは共通の `counseling.webp`）。
   筆文字の画像がない人は、キャッチが明朝体の文字で出る（`lettering.json` に入れば自動で画像に切り替わる）。
 
