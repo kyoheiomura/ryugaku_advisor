@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import ContactBanner from "@/components/ContactBanner";
 import Header from "@/components/Header";
 import Lettering from "@/components/Lettering";
+import { Rich, Voice } from "@/components/Rich";
 import { Button, Photo } from "@/components/ui";
 import { getAdvisor, advisors, type Advisor } from "@/lib/advisors";
 
@@ -66,7 +67,7 @@ function Body({ paras }: { paras: string[] }) {
     <>
       {paras.map((t) => (
         <p key={t} className="mt-3 text-sm leading-[1.95] text-ink/85 lg:text-[13.5px]">
-          {t}
+          <Rich text={t} />
         </p>
       ))}
     </>
@@ -172,6 +173,62 @@ function Facts({ p, className = "" }: { p: Advisor; className?: string }) {
   );
 }
 
+/**
+ * 想いを語る章（02・05・07）の続き。読まれずに終わらないよう、アコーディオンにせず最初から見せる。
+ * 見た目は DisclosurePanel の中身とそろえる。
+ */
+function OpenPanel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`mt-6 border-t-2 border-ocean bg-pale px-4 py-6 sm:px-7 lg:py-8 ${className}`}>{children}</div>;
+}
+
+/** 想いを3つ並べるカード（PC は横に3列、スマホは縦に積む） */
+function ThoughtCards({
+  items,
+  label,
+  san,
+  avatar,
+}: {
+  items: { title: string; text: string[]; voice?: string }[];
+  label?: (i: number) => string;
+  san: string;
+  avatar?: string;
+}) {
+  return (
+    <ol data-reveal="stagger" className="grid gap-4 lg:grid-cols-3 lg:gap-5">
+      {items.map((it, i) => (
+        <li
+          key={it.title}
+          className="flex flex-col rounded-md bg-white px-5 pb-6 pt-5 shadow-[0_2px_12px_rgba(15,63,140,0.07)] lg:px-6"
+        >
+          {label && (
+            <span className="font-serif text-[12px] font-bold tracking-[0.16em] text-accent">{label(i)}</span>
+          )}
+          <p className="mt-1 border-b border-line pb-3 font-serif text-[16px] font-bold leading-[1.6] tracking-[0.05em] text-ocean">
+            {it.title}
+          </p>
+          {it.voice && <Voice text={it.voice} name={san} avatar={avatar} compact />}
+          <div className={`text-[13.5px] leading-[1.95] text-ink/85 ${it.voice ? "" : "mt-4"}`}>
+            <Paras paras={it.text} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** 開いた中身の段落（==ここ== は黄色のマーカー） */
+function Paras({ paras }: { paras: string[] }) {
+  return (
+    <div className="space-y-2.5">
+      {paras.map((t) => (
+        <p key={t}>
+          <Rich text={t} />
+        </p>
+      ))}
+    </div>
+  );
+}
+
 /** 開いた中身の1項目（小見出し＋本文） */
 function Item({ label, title, children }: { label?: string; title: string; children: React.ReactNode }) {
   return (
@@ -181,7 +238,7 @@ function Item({ label, title, children }: { label?: string; title: string; child
       )}
       <div className={label ? "" : "sm:col-span-2"}>
         <p className="font-serif text-[15px] font-bold leading-[1.7] tracking-[0.06em] text-ocean">{title}</p>
-        <p className="mt-1 text-[13.5px] leading-[1.95] text-ink/85">{children}</p>
+        <div className="mt-1 text-[13.5px] leading-[1.95] text-ink/85">{children}</div>
       </div>
     </li>
   );
@@ -304,7 +361,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 <Title lines={p.aboutTitle} large />
                 {p.about.map((para) => (
                   <p key={para} className="mt-3 text-[15px] leading-[1.9] text-ink/85 first-of-type:mt-4 lg:text-[13.5px]">
-                    {para}
+                    <Rich text={para} />
                   </p>
                 ))}
                 <div data-reveal="stagger" className="mt-5 flex flex-wrap gap-2">
@@ -324,7 +381,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
           </div>
 
           {/* 02 */}
-          <Disclosure id="passion" className="mt-10 scroll-mt-6 lg:mt-7">
+          <section id="passion" className="mt-10 scroll-mt-6 lg:mt-7">
             <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,36fr)_minmax(0,32fr)_minmax(0,30fr)] lg:gap-8">
               <Photo
                 reveal="wipe"
@@ -337,7 +394,6 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 <Heading no="02">仕事に懸ける想い</Heading>
                 <Title lines={p.quote} />
                 <Body paras={p.quoteNote} />
-                <DisclosureButton className="mt-4 w-full rounded-sm sm:w-auto">インタビューを読む</DisclosureButton>
               </div>
               {/* 手書きのひとことを添えた写真カード */}
               <figure
@@ -351,26 +407,33 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 </figcaption>
               </figure>
             </div>
-            <DisclosurePanel>
-              <div className="space-y-8">
+            <OpenPanel>
+              {/* 読み物なので、1行が長くなりすぎないよう幅を絞って中央に置く */}
+              <div className="mx-auto max-w-[860px] space-y-9">
                 {d.interview.map((sec) => (
                   <div key={sec.heading}>
                     <h3 className="border-l-[3px] border-accent pl-3 font-serif text-[16px] font-bold leading-[1.6] tracking-[0.06em] text-ocean">
                       {sec.heading}
                     </h3>
                     <div className="mt-3 space-y-3 text-[13.5px] leading-[1.95] text-ink/85">
-                      {sec.body.map((t) => (
-                        <p key={t}>{t}</p>
-                      ))}
+                      {sec.body.map((t) =>
+                        typeof t === "string" ? (
+                          <p key={t}>
+                            <Rich text={t} />
+                          </p>
+                        ) : (
+                          <Voice key={t.voice} text={t.voice} name={san} avatar={p.avatar} />
+                        ),
+                      )}
                     </div>
                   </div>
                 ))}
               </div>
-            </DisclosurePanel>
-          </Disclosure>
+            </OpenPanel>
+          </section>
 
           {/* 03 / 04 */}
-          <div className="mt-10 grid gap-x-8 gap-y-10 lg:mt-8 lg:grid-cols-[minmax(0,53fr)_minmax(0,46fr)]">
+          <div className="mt-10 grid gap-x-8 gap-y-10 lg:mt-12 lg:grid-cols-[minmax(0,53fr)_minmax(0,46fr)]">
             <Disclosure id="story" className="scroll-mt-6">
               <div className="grid gap-5 sm:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
                 <div data-reveal="stagger">
@@ -443,15 +506,14 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
             </Disclosure>
           </div>
 
-          {/* 05 / 06 */}
-          <div className="mt-10 grid gap-x-8 gap-y-10 lg:mt-8 lg:grid-cols-[minmax(0,53fr)_minmax(0,46fr)]">
-            <Disclosure id="support" className="scroll-mt-6">
+          {/* 05 / 06（05 の続きのカードは2列の下に全幅で敷く。スマホでは 06 より先に出す） */}
+          <div className="mt-10 grid gap-x-8 gap-y-10 lg:mt-12 lg:grid-cols-[minmax(0,53fr)_minmax(0,46fr)] lg:gap-y-0">
+            <section id="support" className="scroll-mt-6 lg:order-1">
               <div className="grid gap-5 sm:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
                 <div data-reveal="stagger">
                   <Heading no="05">サポートへの想い</Heading>
                   <Title lines={p.support.title} />
                   <Body paras={p.support.body} />
-                  <DisclosureButton className="mt-4 w-full rounded-sm sm:w-auto">詳しく見る</DisclosureButton>
                 </div>
                 <Photo
                   reveal="wipe"
@@ -461,17 +523,13 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                   sizes="(min-width: 640px) 30vw, 100vw"
                 />
               </div>
-              <DisclosurePanel>
-                <ol className="space-y-5">
-                  {d.promises.map((pr, i) => (
-                    <Item key={pr.title} label={`想い ${i + 1}`} title={pr.title}>
-                      {pr.text}
-                    </Item>
-                  ))}
-                </ol>
-              </DisclosurePanel>
-            </Disclosure>
-            <section id="skills" data-reveal="stagger" className="scroll-mt-6">
+            </section>
+            <div className="-mt-4 lg:order-3 lg:col-span-2 lg:mt-0">
+              <OpenPanel>
+                <ThoughtCards items={d.promises} label={(i) => `想い ${i + 1}`} san={san} avatar={p.avatar} />
+              </OpenPanel>
+            </div>
+            <section id="skills" data-reveal="stagger" className="scroll-mt-6 lg:order-2">
               <Heading no="06">{skillsLabel(p)}</Heading>
               {p.licenses.length > 0 ? (
                 <>
@@ -490,7 +548,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
           </div>
 
           {/* 07 */}
-          <Disclosure id="future" className="mt-10 scroll-mt-6 pb-12 lg:mt-8 lg:pb-10">
+          <section id="future" className="mt-12 scroll-mt-6 pb-12 lg:mt-14 lg:pb-14">
             <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,42fr)_minmax(0,57fr)] lg:gap-8">
               <Photo
                 reveal="wipe"
@@ -503,19 +561,12 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 <Heading no="07">これから目指すもの</Heading>
                 <Title lines={p.future.title} />
                 <Body paras={p.future.body} />
-                <DisclosureButton className="mt-4 w-full rounded-sm sm:w-auto">詳しく見る</DisclosureButton>
               </div>
             </div>
-            <DisclosurePanel>
-              <ul className="space-y-5">
-                {d.vision.map((v) => (
-                  <Item key={v.title} title={v.title}>
-                    {v.text}
-                  </Item>
-                ))}
-              </ul>
-            </DisclosurePanel>
-          </Disclosure>
+            <OpenPanel>
+              <ThoughtCards items={d.vision} san={san} avatar={p.avatar} />
+            </OpenPanel>
+          </section>
 
         </div>
 

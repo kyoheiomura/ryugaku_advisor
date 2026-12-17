@@ -46,7 +46,7 @@ export default function AdvisorsPage() {
         </section>
 
         {/* パンくず */}
-        <nav aria-label="パンくずリスト" className="mx-auto max-w-[1360px] px-5 pt-4 md:px-10 md:pt-5">
+        <nav aria-label="パンくずリスト" className="mx-auto max-w-[1680px] px-5 pt-4 md:px-10 md:pt-5 xl:px-12">
           <ol className="flex items-center gap-3 text-[13px] tracking-wider text-ink">
             <li>
               <Link href="/" className="flex items-center gap-2 text-accent transition-opacity hover:opacity-70">

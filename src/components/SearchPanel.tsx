@@ -107,7 +107,7 @@ export default function SearchPanel() {
   const shown = results.slice((current - 1) * PER_PAGE, current * PER_PAGE);
 
   return (
-    <div className="mx-auto grid max-w-[1360px] gap-6 px-5 pb-12 pt-5 md:px-10 md:pb-14 md:pt-6 lg:gap-7 lg:grid-cols-[270px_minmax(0,1fr)]">
+    <div className="mx-auto grid max-w-[1680px] gap-6 px-5 pb-12 pt-5 md:px-10 md:pb-14 md:pt-6 lg:gap-8 lg:grid-cols-[250px_minmax(0,1fr)] xl:px-12">
       {/* 絞り込み */}
       <aside data-reveal="" className="h-fit rounded-xl bg-gradient-to-b from-[#e2f0fc] to-[#d6e9fa] shadow-[0_1px_8px_rgba(11,41,70,0.08)] lg:p-5">
         {/* モバイル: 開閉トグル */}
@@ -238,7 +238,7 @@ export default function SearchPanel() {
         </div>
 
         {shown.length > 0 ? (
-          <div className="mt-5 grid gap-x-5 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-5 grid gap-x-6 gap-y-8 sm:grid-cols-2">
             {shown.map((p) => (
               <AdvisorCard key={p.id} p={p} />
             ))}

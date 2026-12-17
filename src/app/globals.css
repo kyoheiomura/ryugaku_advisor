@@ -204,3 +204,32 @@ p {
   from { transform: translateY(-7%) scale(1.16); }
   to { transform: translateY(7%) scale(1.16); }
 }
+
+/* 本人の想いの一文に引く、黄色のマーカー */
+.marker {
+  background: linear-gradient(transparent 66%, #fff1a8 66%, #fff1a8 94%, transparent 94%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 0.1em;
+}
+
+/* 吹き出しのしっぽ（左の顔写真に向ける） */
+.voice::before,
+.voice::after {
+  content: "";
+  position: absolute;
+  top: 22px;
+  border-style: solid;
+  border-color: transparent;
+}
+.voice::before {
+  left: -10px;
+  border-width: 8px 10px 8px 0;
+  border-right-color: rgb(15 63 140 / 0.25);
+}
+.voice::after {
+  left: -8px;
+  border-width: 7px 9px 7px 0;
+  border-right-color: var(--voice-bg, #fff);
+  margin-top: 1px;
+}
