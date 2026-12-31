@@ -67,6 +67,8 @@ export type Detail = {
 
 export type Advisor = {
   id: string;
+  /** true の人はサイトに出さない（一覧・トップ・個人ページのどこにも出ない。データは残す） */
+  hidden?: true;
   name: string;
   romaji: string;
   /** 本文での呼び名（「さん」の前）。ないときは name の名字を使う */
@@ -154,9 +156,10 @@ function letteringOf(id: string): Lettering | undefined {
  * 石田さん: 取材の録音（GRAND FRONT OSAKA 北館 61.m4a）と、
  * WLP 公式サイト（会社概要・代表挨拶）・八洲学園のプレスリリース（2022年11月13日）をもとにしている。
  */
-export const advisors: Advisor[] = [
+const allAdvisors: Advisor[] = [
   {
     id: "ishida",
+    hidden: true,
     name: "石田 二郎",
     romaji: "Jiro Ishida",
     category: "スポーツ留学",
@@ -676,6 +679,9 @@ export const advisors: Advisor[] = [
     },
   },
 ];
+
+/** サイトに出す人（hidden を除く）。一覧・トップ・個人ページはすべてここから読む */
+export const advisors: Advisor[] = allAdvisors.filter((p) => !p.hidden);
 
 export function getAdvisor(id: string) {
   return advisors.find((p) => p.id === id);
