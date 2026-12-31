@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- たむらけんじさんのカード用カバー（1920x1080）。bash scripts/build-covers.sh tamura で public/images/cover-tamura.webp に書き出す -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Zen+Kaku+Gothic+New:wght@700;900&family=Oswald:wght@400;500&display=block" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body { position: relative; background: #0a0f1e; color: #fff; font-family: "Zen Kaku Gothic New", sans-serif; white-space: nowrap; }
+
+  /* 写真: 全面 */
+  .photo { position: absolute; top: 0; bottom: 0; right: 0; width: 1500px; background: url(../photos-original/tamura-hero.png) 50% 50% / cover; }
+  .shade {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, #080c1a 0%, #080c1a 30%, rgba(8,12,26,.82) 42%, rgba(8,12,26,.3) 57%, rgba(8,12,26,0) 72%),
+      linear-gradient(0deg, rgba(8,12,26,.96) 0%, rgba(8,12,26,.6) 14%, rgba(8,12,26,0) 32%),
+      linear-gradient(180deg, rgba(8,12,26,.6) 0%, rgba(8,12,26,0) 25%);
+  }
+
+  /* 大きな LOS ANGELES */
+  .big {
+    position: absolute; left: 86px; top: 96px;
+    font-family: "Anton", sans-serif; font-size: 250px; line-height: .9; letter-spacing: .01em;
+  }
+  .big .thai { color: transparent; -webkit-text-stroke: 3px #fff; }
+
+  .label { position: absolute; left: 92px; top: 600px; display: flex; align-items: center; gap: 22px; }
+  .label .tag { background: #d7262f; padding: 8px 20px 9px; font-weight: 900; font-size: 36px; letter-spacing: .12em; }
+  .label .place { font-family: "Oswald", sans-serif; font-weight: 500; font-size: 30px; letter-spacing: .3em; color: rgba(255,255,255,.85); }
+
+  h1 { position: absolute; left: 88px; top: 712px; font-weight: 900; font-size: 92px; text-shadow: 0 4px 30px rgba(8,12,26,.85), 0 0 60px rgba(8,12,26,.6); line-height: 1.3; letter-spacing: .04em; }
+  h1 .red { color: #ff4b52; }
+
+  /* ムエタイのエンブレム */
+  .emblem { position: absolute; left: 676px; top: 104px; width: 300px; height: 300px; filter: drop-shadow(0 6px 24px rgba(0,0,0,.5)); }
+</style>
+</head>
+<body>
+  <div class="photo"></div>
+  <div class="shade"></div>
+
+  <div class="big">LOS<br><span class="thai">ANGELES</span></div>
+
+  <div class="label"><span class="tag">語学留学</span><span class="place">LOS ANGELES, USA</span></div>
+
+  <h1>挑戦した先には、<br><span class="red">きっと新しい景色がある。</span></h1>
+
+</body>
+</html>
