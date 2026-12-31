@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import ContactBanner from "@/components/ContactBanner";
 import Header from "@/components/Header";
 import Lettering from "@/components/Lettering";
-import { Rich, Voice } from "@/components/Rich";
+import { type Avatar, Rich, Voice } from "@/components/Rich";
 import { Button, Photo } from "@/components/ui";
 import { getAdvisor, advisors, type Advisor } from "@/lib/advisors";
 
@@ -188,10 +188,10 @@ function ThoughtCards({
   san,
   avatar,
 }: {
-  items: { title: string; text: string[]; voice?: string }[];
+  items: { title: string; text: (string | { voice: string })[]; voice?: string }[];
   label?: (i: number) => string;
   san: string;
-  avatar?: string;
+  avatar?: Avatar;
 }) {
   return (
     <ol data-reveal="stagger" className="grid gap-4 lg:grid-cols-3 lg:gap-5">
@@ -208,24 +208,21 @@ function ThoughtCards({
           </p>
           {it.voice && <Voice text={it.voice} name={san} avatar={avatar} compact />}
           <div className={`text-[13.5px] leading-[1.95] text-ink/85 ${it.voice ? "" : "mt-4"}`}>
-            <Paras paras={it.text} />
+            <div className="space-y-2.5">
+              {it.text.map((t) =>
+                typeof t === "string" ? (
+                  <p key={t}>
+                    <Rich text={t} />
+                  </p>
+                ) : (
+                  <Voice key={t.voice} text={t.voice} name={san} avatar={avatar} compact />
+                ),
+              )}
+            </div>
           </div>
         </li>
       ))}
     </ol>
-  );
-}
-
-/** 開いた中身の段落（==ここ== は黄色のマーカー） */
-function Paras({ paras }: { paras: string[] }) {
-  return (
-    <div className="space-y-2.5">
-      {paras.map((t) => (
-        <p key={t}>
-          <Rich text={t} />
-        </p>
-      ))}
-    </div>
   );
 }
 
@@ -244,12 +241,19 @@ function Item({ label, title, children }: { label?: string; title: string; child
   );
 }
 
+/** 吹き出しの顔写真。顔だけの正方形ならそのまま、そうでなければ Voice 側で切り抜く */
+function avatarOf(p: Advisor): Avatar | undefined {
+  return p.avatar && p.avatarSquare ? { src: p.avatar, square: true } : p.avatar;
+}
+
 export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]">) {
   const { id } = await params;
   const p = getAdvisor(id);
   if (!p) notFound();
-  const san = `${p.name.split(" ")[0]}さん`;
+  const san = `${p.callName ?? p.name.split(" ")[0]}さん`;
   const d = p.detail;
+  const ph = p.photos ?? {};
+  const rows = p.photoLayout === "rows";
 
   return (
     <>
@@ -370,11 +374,17 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                   ))}
                 </div>
               </div>
-              <div className="grid aspect-[19/10] grid-cols-[minmax(0,68fr)_minmax(0,31fr)] gap-1.5 lg:aspect-auto lg:min-h-[260px]">
+              <div
+                className={
+                  rows
+                    ? "grid aspect-[4/5] grid-rows-[minmax(0,58fr)_minmax(0,41fr)] gap-1.5 lg:aspect-auto lg:min-h-[520px]"
+                    : "grid aspect-[19/10] grid-cols-[minmax(0,68fr)_minmax(0,31fr)] gap-1.5 lg:aspect-auto lg:min-h-[260px]"
+                }
+              >
                 <Photo src={p.image} alt={p.imageAlt} position={p.imagePosition ?? "60% 20%"} reveal="wipe" />
-                <div className="grid grid-rows-[55fr_43fr] gap-1.5">
-                  <Photo src="/images/campus-walk.webp" sizes="20vw" reveal="wipe" />
-                  <Photo src="/images/globe-desk.webp" sizes="20vw" reveal="wipe" />
+                <div className={`grid gap-1.5 ${rows ? "grid-cols-2" : "grid-rows-[55fr_43fr]"}`}>
+                  <Photo src={ph.sub1?.src ?? "/images/campus-walk.webp"} alt={ph.sub1?.alt} position={ph.sub1?.position} sizes="(min-width: 1024px) 20vw, 50vw" reveal="wipe" />
+                  <Photo src={ph.sub2?.src ?? "/images/globe-desk.webp"} alt={ph.sub2?.alt} position={ph.sub2?.position} sizes="(min-width: 1024px) 20vw, 50vw" reveal="wipe" />
                 </div>
               </div>
             </section>
@@ -400,7 +410,15 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 data-reveal=""
                 className="relative mx-3 aspect-[16/10] -rotate-[4deg] border-[5px] border-white shadow-[0_6px_22px_rgba(15,63,140,0.28)] lg:mx-0 lg:-mr-2 lg:translate-y-1"
               >
-                <Photo src="/images/sunrise-plane.webp" alt="" className="!absolute inset-0" sizes="(min-width: 1024px) 30vw, 90vw" />
+                <Photo
+                  src={ph.note?.src ?? "/images/sunrise-plane.webp"}
+                  alt=""
+                  position={ph.note?.position}
+                  className="!absolute inset-0"
+                  sizes="(min-width: 1024px) 30vw, 90vw"
+                />
+                {/* 本人の写真のときは、手書きの文字が読めるよう上側を少し暗くする */}
+                {ph.note && <div className="absolute inset-x-0 top-0 h-[62%] bg-gradient-to-b from-[#0a2a5e]/65 via-[#0a2a5e]/35 to-transparent" />}
                 <figcaption className="absolute inset-x-[9%] top-[13%] whitespace-nowrap font-hand text-[clamp(1rem,4.6vw,1.5rem)] leading-[1.6] tracking-[0.06em] text-white drop-shadow-[0_1px_6px_rgba(12,52,120,0.6)] lg:text-[clamp(1rem,1.75vw,1.6rem)]">
                   <span className="block">{p.note[0]}</span>
                   <span className="block pl-[1.2em]">{p.note[1]}</span>
@@ -422,7 +440,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                             <Rich text={t} />
                           </p>
                         ) : (
-                          <Voice key={t.voice} text={t.voice} name={san} avatar={p.avatar} />
+                          <Voice key={t.voice} text={t.voice} name={san} avatar={avatarOf(p)} />
                         ),
                       )}
                     </div>
@@ -444,8 +462,9 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 </div>
                 <Photo
                   reveal="wipe"
-                  src="/images/passport-desk.webp"
-                  alt=""
+                  src={ph.story?.src ?? "/images/passport-desk.webp"}
+                  alt={ph.story?.alt ?? ""}
+                  position={ph.story?.position}
                   className="order-first aspect-[16/9] sm:order-none sm:aspect-[3/2] sm:self-start"
                   sizes="(min-width: 640px) 30vw, 100vw"
                 />
@@ -453,7 +472,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
               <DisclosurePanel>
                 <ol className="space-y-5">
                   {d.timeline.map((t) => (
-                    <Item key={t.year} label={t.year} title={t.title}>
+                    <Item key={t.title} label={t.year} title={t.title}>
                       {t.text}
                       {t.link && (
                         <>
@@ -486,8 +505,9 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 </div>
                 <Photo
                   reveal="wipe"
-                  src="/images/campus.webp"
-                  alt=""
+                  src={ph.strength?.src ?? "/images/campus.webp"}
+                  alt={ph.strength?.alt ?? ""}
+                  position={ph.strength?.position}
                   className="order-first aspect-[16/9] sm:order-none sm:aspect-square sm:self-start"
                   sizes="(min-width: 640px) 20vw, 100vw"
                 />
@@ -497,8 +517,30 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                   {d.strengths.map((pj) => (
                     <li key={pj.name}>
                       <p className="font-serif text-[15px] font-bold leading-[1.7] tracking-[0.06em] text-ocean">{pj.name}</p>
-                      <p className="mt-0.5 text-[11px] font-bold tracking-wider text-accent">{pj.meta}</p>
-                      <p className="mt-1 text-[13.5px] leading-[1.95] text-ink/85">{pj.text}</p>
+                      {pj.meta && <p className="mt-0.5 text-[11px] font-bold tracking-wider text-accent">{pj.meta}</p>}
+                      <div className="mt-1 space-y-2.5 text-[13.5px] leading-[1.95] text-ink/85">
+                        {(typeof pj.text === "string" ? [pj.text] : pj.text).map((t) =>
+                          typeof t === "string" ? (
+                            <p key={t}>{t}</p>
+                          ) : (
+                            <div
+                              key={t.photos[0].src}
+                              className={`py-1.5 ${t.photos.length === 1 ? "mx-auto max-w-[300px]" : "grid grid-cols-2 gap-2 sm:grid-cols-4"}`}
+                            >
+                              {t.photos.map((photo) => (
+                                <Photo
+                                  key={photo.src}
+                                  src={photo.src}
+                                  alt={photo.alt}
+                                  position={photo.position}
+                                  className="aspect-[3/4]"
+                                  sizes={t.photos.length === 1 ? "300px" : "(min-width: 1024px) 12vw, (min-width: 640px) 22vw, 46vw"}
+                                />
+                              ))}
+                            </div>
+                          ),
+                        )}
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -517,8 +559,9 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
                 </div>
                 <Photo
                   reveal="wipe"
-                  src="/images/documents.webp"
-                  alt=""
+                  src={ph.support?.src ?? "/images/documents.webp"}
+                  alt={ph.support?.alt ?? ""}
+                  position={ph.support?.position}
                   className="order-first aspect-[16/9] sm:order-none sm:aspect-[3/2] sm:self-start"
                   sizes="(min-width: 640px) 30vw, 100vw"
                 />
@@ -526,7 +569,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
             </section>
             <div className="-mt-4 lg:order-3 lg:col-span-2 lg:mt-0">
               <OpenPanel>
-                <ThoughtCards items={d.promises} label={(i) => `想い ${i + 1}`} san={san} avatar={p.avatar} />
+                <ThoughtCards items={d.promises} label={(i) => `想い ${i + 1}`} san={san} avatar={avatarOf(p)} />
               </OpenPanel>
             </div>
             <section id="skills" data-reveal="stagger" className="scroll-mt-6 lg:order-2">
@@ -552,10 +595,10 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
             <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,42fr)_minmax(0,57fr)] lg:gap-8">
               <Photo
                 reveal="wipe"
-                src="/images/takeoff.webp"
-                alt=""
+                src={ph.future?.src ?? "/images/takeoff.webp"}
+                alt={ph.future?.alt ?? ""}
                 className="aspect-[16/9] lg:aspect-[7/2]"
-                position="center 45%"
+                position={ph.future?.position ?? "center 45%"}
               />
               <div data-reveal="stagger">
                 <Heading no="07">これから目指すもの</Heading>
@@ -564,7 +607,7 @@ export default async function AdvisorPage({ params }: PageProps<"/advisors/[id]"
               </div>
             </div>
             <OpenPanel>
-              <ThoughtCards items={d.vision} san={san} avatar={p.avatar} />
+              <ThoughtCards items={d.vision} san={san} avatar={avatarOf(p)} />
             </OpenPanel>
           </section>
 
